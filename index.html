@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CP1 Digital Library — C++ Fundamentals</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Code+Pro:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ─── DARK THEME ─── */
+  :root[data-theme="dark"] {
+    --navy: #0d1b2a;
+    --navy-mid: #1b2d45;
+    --navy-light: #243b55;
+    --accent: #4e9af1;
+    --accent-dim: #2563a8;
+    --gold: #f4c542;
+    --text: #e8edf3;
+    --text-muted: #8fa3bc;
+    --text-dim: #5a7290;
+    --surface: #162032;
+    --surface2: #1e2e42;
+    --surface3: #243550;
+    --border: rgba(78,154,241,0.18);
+    --border-soft: rgba(255,255,255,0.07);
+    --green: #3dd68c;
+    --red: #ff7b72;
+    --shadow: rgba(0,0,0,0.4);
+    --bg-main: #0d1b2a;
+    --topbar-bg: rgba(13,27,42,0.92);
+    --code-bg: #0a1220;
+    --code-header: #0d1628;
+    --output-bg: #060e18;
+    --quiz-option-bg: #1e2e42;
+    --quiz-section-bg: #162032;
+    --home-hero-bg: #0d1b2a;
+    --toggle-bg: #243550;
+    --toggle-icon: "☀️";
+  }
+
+  /* ─── LIGHT THEME ─── */
+  :root[data-theme="light"] {
+    --navy: #f0f4f8;
+    --navy-mid: #e2e8f0;
+    --navy-light: #cbd5e1;
+    --accent: #2563eb;
+    --accent-dim: #1d4ed8;
+    --gold: #d97706;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-dim: #94a3b8;
+    --surface: #ffffff;
+    --surface2: #f8fafc;
+    --surface3: #e2e8f0;
+    --border: rgba(37,99,235,0.18);
+    --border-soft: rgba(0,0,0,0.09);
+    --green: #059669;
+    --red: #dc2626;
+    --shadow: rgba(0,0,0,0.08);
+    --bg-main: #f0f4f8;
+    --topbar-bg: rgba(240,244,248,0.92);
+    --code-bg: #1e293b;
+    --code-header: #0f172a;
+    --output-bg: #0f2d1a;
+    --quiz-option-bg: #f8fafc;
+    --quiz-section-bg: #ffffff;
+    --home-hero-bg: #f0f4f8;
+    --toggle-bg: #e2e8f0;
+    --toggle-icon: "🌙";
+    --radius: 12px;
+    --radius-sm: 7px;
+  }
+
+  :root[data-theme="dark"] {
+    --radius: 12px;
+    --radius-sm: 7px;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg-main);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  /* ─── THEME TOGGLE ─── */
+  .theme-toggle {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--toggle-bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 50px; padding: 5px 12px;
+    cursor: pointer; transition: all 0.2s;
+    font-size: 13px; color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif; font-weight: 500;
+  }
+  .theme-toggle:hover { border-color: var(--border); color: var(--text); }
+  .theme-toggle-icon { font-size: 16px; line-height: 1; }
+  .theme-toggle-label { font-size: 12px; }
+
+  /* ─── SIDEBAR ─── */
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    width: 270px;
+    background: var(--surface);
+    border-right: 1px solid var(--border-soft);
+    display: flex; flex-direction: column;
+    z-index: 100; overflow-y: auto;
+    transition: background 0.3s, border-color 0.3s;
+    box-shadow: 2px 0 16px var(--shadow);
+  }
+  .sidebar-brand { padding: 2rem 1.5rem 1.5rem; border-bottom: 1px solid var(--border-soft); }
+  .brand-badge {
+    display: inline-block; font-family: 'Source Code Pro', monospace;
+    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); background: rgba(78,154,241,0.1);
+    border: 1px solid rgba(78,154,241,0.25); padding: 3px 10px; border-radius: 20px; margin-bottom: 10px;
+  }
+  .brand-title { font-family: 'Playfair Display', Georgia, serif; font-size: 20px; font-weight: 700; color: var(--text); line-height: 1.25; margin-bottom: 4px; }
+  .brand-sub { font-size: 12px; color: var(--text-muted); }
+  .sidebar-nav { flex: 1; padding: 1.25rem 0.75rem; }
+  .nav-section-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); padding: 0 0.75rem; margin: 0 0 0.5rem; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 0.6rem 0.75rem;
+    border-radius: var(--radius-sm); cursor: pointer; transition: background 0.15s, color 0.15s;
+    margin-bottom: 2px; text-decoration: none; border: none; background: none;
+    width: 100%; text-align: left; color: var(--text-muted);
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(78,154,241,0.12); color: var(--accent); }
+  .nav-item.active .nav-num { color: var(--accent); }
+  .nav-item.completed .nav-num { color: var(--green); }
+  .nav-item.completed { color: var(--green); }
+  .nav-num { font-family: 'Source Code Pro', monospace; font-size: 10px; min-width: 20px; color: var(--text-dim); }
+  .nav-label { font-size: 13.5px; font-weight: 400; flex: 1; }
+  .nav-check { font-size: 11px; color: var(--green); }
+  .sidebar-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--border-soft); font-size: 11px; color: var(--text-dim); }
+
+  /* ─── MAIN ─── */
+  .main { margin-left: 270px; min-height: 100vh; }
+
+  /* ─── TOPBAR ─── */
+  .topbar {
+    position: sticky; top: 0;
+    background: var(--topbar-bg); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-soft);
+    padding: 0.85rem 2.5rem; display: flex; align-items: center; justify-content: space-between; z-index: 50;
+    transition: background 0.3s;
+  }
+  .topbar-breadcrumb { font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+  .topbar-breadcrumb span { color: var(--text); font-weight: 500; }
+  .topbar-right { display: flex; align-items: center; gap: 14px; }
+  .progress-bar-wrap { display: flex; align-items: center; gap: 10px; }
+  .progress-label { font-size: 11px; color: var(--text-dim); }
+  .progress-track { width: 120px; height: 3px; background: var(--surface3); border-radius: 10px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 10px; transition: width 0.4s ease; }
+
+  /* ─── HOME SCREEN ─── */
+  .home-screen { display: block; }
+  .home-hero {
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 4rem 2.5rem; text-align: center; position: relative; overflow: hidden;
+    background: var(--home-hero-bg);
+  }
+  .home-hero::before {
+    content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(78,154,241,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .home-bg-code {
+    position: absolute; font-family: 'Source Code Pro', monospace; font-size: 11px;
+    color: rgba(78,154,241,0.08); pointer-events: none; white-space: pre; line-height: 1.8;
+    top: 8%; left: 3%; user-select: none;
+  }
+  .home-bg-code2 {
+    position: absolute; font-family: 'Source Code Pro', monospace; font-size: 11px;
+    color: rgba(78,154,241,0.08); pointer-events: none; white-space: pre; line-height: 1.8;
+    top: 15%; right: 3%; user-select: none;
+  }
+  .home-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'Source Code Pro', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--gold); background: rgba(244,197,66,0.1); border: 1px solid rgba(244,197,66,0.25);
+    padding: 5px 16px; border-radius: 20px; margin-bottom: 2rem;
+  }
+  .home-title {
+    font-family: 'Playfair Display', Georgia, serif; font-size: 64px; font-weight: 700; color: var(--text);
+    line-height: 1.1; margin-bottom: 1.25rem; max-width: 700px;
+  }
+  .home-title em { font-style: normal; color: var(--accent); }
+  .home-desc { font-size: 16px; color: var(--text-muted); max-width: 480px; line-height: 1.75; margin: 0 auto 2.5rem; }
+
+  .home-stats-row { display: flex; gap: 3rem; margin-bottom: 3rem; justify-content: center; }
+  .hstat { text-align: center; }
+  .hstat-num { font-size: 28px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .hstat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .lets-learn-btn {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: var(--accent); color: #fff;
+    font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 500;
+    padding: 16px 40px; border-radius: 50px; border: none; cursor: pointer;
+    transition: all 0.2s; position: relative; overflow: hidden;
+    box-shadow: 0 0 40px rgba(78,154,241,0.3);
+  }
+  .lets-learn-btn:hover { background: #3b88e0; transform: translateY(-2px); box-shadow: 0 8px 50px rgba(78,154,241,0.4); }
+  .lets-learn-btn .btn-arrow { font-size: 20px; transition: transform 0.2s; }
+  .lets-learn-btn:hover .btn-arrow { transform: translateX(4px); }
+
+  .home-lessons-preview {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+    max-width: 700px; margin: 3rem auto 0; width: 100%;
+  }
+  .preview-card {
+    background: var(--surface); border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm); padding: 12px 8px; text-align: center;
+    cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 8px var(--shadow);
+  }
+  .preview-card:hover { border-color: var(--border); background: var(--surface2); transform: translateY(-2px); }
+  .preview-num { font-family: 'Source Code Pro', monospace; font-size: 10px; color: var(--accent); margin-bottom: 4px; }
+  .preview-name { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+
+  /* ─── LESSON VIEW ─── */
+  .lesson-view { display: none; }
+  .hero {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    padding: 3rem 2.5rem 2.5rem;
+    border-bottom: 1px solid var(--border-soft);
+    position: relative; overflow: hidden;
+  }
+  [data-theme="dark"] .hero {
+    background: linear-gradient(135deg, #0a1628 0%, #0d1b2a 40%, #102238 100%);
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(78,154,241,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '{ }'; position: absolute; right: 3rem; top: 50%; transform: translateY(-50%);
+    font-family: 'Source Code Pro', monospace; font-size: 120px; font-weight: 500;
+    color: rgba(78,154,241,0.05); pointer-events: none; letter-spacing: -8px;
+  }
+  .hero-tag {
+    font-family: 'Source Code Pro', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--gold); background: rgba(244,197,66,0.1); border: 1px solid rgba(244,197,66,0.25);
+    padding: 3px 10px; border-radius: 20px;
+  }
+  .hero-title { font-family: 'Playfair Display', Georgia, serif; font-size: 38px; font-weight: 700; color: var(--text); line-height: 1.15; margin: 0.75rem 0 0.5rem; }
+  .hero-title em { font-style: normal; color: var(--accent); }
+  .hero-desc { font-size: 14px; color: var(--text-muted); max-width: 500px; line-height: 1.7; }
+
+  /* ─── PAGES ─── */
+  .content { padding: 2.5rem; max-width: 860px; }
+  .lesson-panel { display: none; }
+  .lesson-panel.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ─── PAGE SYSTEM (lesson vs activity) ─── */
+  .lesson-page { display: block; }
+  .activity-page { display: none; }
+  .activity-page.visible { display: block; animation: fadeIn 0.25s ease; }
+  .lesson-page.hidden { display: none; }
+
+  /* ─── ACTIVITY HEADER ─── */
+  .activity-header {
+    background: linear-gradient(135deg, rgba(78,154,241,0.08) 0%, transparent 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .activity-icon { font-size: 32px; }
+  .activity-header-text {}
+  .activity-meta { font-family: 'Source Code Pro', monospace; font-size: 11px; color: var(--accent); margin-bottom: 4px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .activity-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--text); }
+  .activity-sub { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+  .lesson-header { margin-bottom: 2rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border-soft); }
+  .lesson-meta { font-family: 'Source Code Pro', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.5rem; }
+  .lesson-title { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; color: var(--text); margin-bottom: 0.5rem; }
+  .lesson-desc { font-size: 14px; color: var(--text-muted); line-height: 1.65; }
+
+  /* ─── CARDS ─── */
+  .card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.25rem; transition: border-color 0.2s, box-shadow 0.2s; box-shadow: 0 2px 8px var(--shadow); }
+  .card:hover { border-color: var(--border); box-shadow: 0 4px 16px var(--shadow); }
+  .card-title { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 10px; }
+  .card-icon { width: 28px; height: 28px; border-radius: 7px; background: rgba(78,154,241,0.12); border: 1px solid rgba(78,154,241,0.2); display: flex; align-items: center; justify-content: center; font-family: 'Source Code Pro', monospace; font-size: 10px; color: var(--accent); flex-shrink: 0; }
+  .prose { font-size: 14px; line-height: 1.75; color: var(--text-muted); margin-bottom: 0.75rem; }
+  .prose:last-child { margin-bottom: 0; }
+  ul.blist { list-style: none; padding: 0; margin: 0.5rem 0 0; }
+  ul.blist li { font-size: 13.5px; color: var(--text-muted); line-height: 1.7; padding: 4px 0 4px 20px; position: relative; }
+  ul.blist li::before { content: '▸'; position: absolute; left: 0; color: var(--accent); font-size: 10px; top: 7px; }
+
+  /* ─── CODE ─── */
+  .code-wrap { background: var(--code-bg); border-radius: var(--radius-sm); border: 1px solid rgba(78,154,241,0.12); margin: 0.9rem 0; overflow: hidden; }
+  .code-header { background: var(--code-header); padding: 6px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .code-lang { font-family: 'Source Code Pro', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+  .code-dots { display: flex; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f56; } .dot-y { background: #ffbd2e; } .dot-g { background: #27c93f; }
+  .code-body { padding: 1rem 1.25rem; overflow-x: auto; }
+  .code-body pre { font-family: 'Source Code Pro', monospace; font-size: 13px; line-height: 1.75; color: #abb2bf; margin: 0; white-space: pre; }
+  .kw { color: #c678dd; } .ty { color: #e5c07b; } .fn { color: #61afef; }
+  .cm { color: #5c6370; font-style: italic; } .st { color: #98c379; }
+  .nm { color: #d19a66; } .op { color: #56b6c2; } .id { color: #abb2bf; }
+
+  /* ─── OUTPUT ─── */
+  .output-box { background: var(--output-bg); border: 1px solid rgba(61,214,140,0.15); border-radius: var(--radius-sm); padding: 0.75rem 1.25rem; margin-top: 0.5rem; }
+  .output-label { font-family: 'Source Code Pro', monospace; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); margin-bottom: 6px; opacity: 0.7; }
+  .output-box pre { font-family: 'Source Code Pro', monospace; font-size: 13px; color: var(--green); margin: 0; white-space: pre-wrap; }
+
+  /* ─── PILLS ─── */
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .pill { font-family: 'Source Code Pro', monospace; font-size: 11px; padding: 4px 12px; border-radius: 20px; background: rgba(78,154,241,0.08); border: 1px solid rgba(78,154,241,0.2); color: var(--accent); }
+  .pill.gold { background: rgba(244,197,66,0.08); border-color: rgba(244,197,66,0.2); color: var(--gold); }
+  .pill.green { background: rgba(61,214,140,0.08); border-color: rgba(61,214,140,0.2); color: var(--green); }
+  code { font-family: 'Source Code Pro', monospace; font-size: 12.5px; background: rgba(78,154,241,0.1); color: var(--accent); padding: 1px 6px; border-radius: 4px; border: 1px solid rgba(78,154,241,0.15); }
+
+  /* ─── VIDEO ─── */
+  .video-section { margin-bottom: 2rem; }
+  .section-label { font-family: 'Source Code Pro', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 8px; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border-soft); }
+  .video-embed-wrap { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: var(--radius); border: 1px solid var(--border-soft); background: #060e18; }
+  .video-embed-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; border-radius: var(--radius); }
+
+  /* ─── PROCEED TO ACTIVITY BUTTON ─── */
+  .proceed-activity-wrap {
+    background: linear-gradient(135deg, rgba(78,154,241,0.08) 0%, rgba(61,214,140,0.05) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 2rem;
+    text-align: center; margin-top: 2rem;
+  }
+  .proceed-activity-title { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--text); margin-bottom: 0.5rem; }
+  .proceed-activity-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.6; }
+  .proceed-activity-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--accent); color: #fff;
+    font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500;
+    padding: 13px 32px; border-radius: 50px; border: none; cursor: pointer;
+    transition: all 0.2s; box-shadow: 0 4px 24px rgba(78,154,241,0.3);
+  }
+  .proceed-activity-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(78,154,241,0.4); background: #3b88e0; }
+  .proceed-activity-btn .arrow { font-size: 18px; transition: transform 0.2s; }
+  .proceed-activity-btn:hover .arrow { transform: translateX(4px); }
+
+  /* ─── BACK TO LESSON BTN ─── */
+  .back-to-lesson-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--surface2); color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+    padding: 8px 18px; border-radius: 50px;
+    border: 1px solid var(--border-soft); cursor: pointer; transition: all 0.15s;
+  }
+  .back-to-lesson-btn:hover { background: var(--surface3); color: var(--text); border-color: var(--border); }
+
+  /* ─── QUIZ SECTION ─── */
+  .quiz-section { margin-bottom: 1.25rem; }
+  .quiz-intro {
+    background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius);
+    padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 8px var(--shadow);
+  }
+  .quiz-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+  .quiz-title { font-size: 15px; font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 10px; }
+  .quiz-badge { font-family: 'Source Code Pro', monospace; font-size: 10px; padding: 3px 10px; border-radius: 20px; background: rgba(244,197,66,0.1); border: 1px solid rgba(244,197,66,0.2); color: var(--gold); }
+  .quiz-score-display { font-family: 'Source Code Pro', monospace; font-size: 13px; color: var(--text-muted); }
+
+  .quiz-question {
+    background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius);
+    padding: 1.25rem; margin-bottom: 1rem; box-shadow: 0 2px 8px var(--shadow);
+  }
+  .q-text { font-size: 14px; color: var(--text); margin-bottom: 0.75rem; font-weight: 500; }
+  .q-num { font-family: 'Source Code Pro', monospace; font-size: 11px; color: var(--accent); margin-bottom: 6px; }
+  .q-options { display: flex; flex-direction: column; gap: 8px; }
+  .q-option {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--quiz-option-bg); border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm); padding: 10px 14px; cursor: pointer;
+    transition: all 0.15s; font-size: 13.5px; color: var(--text-muted);
+  }
+  .q-option:hover { border-color: var(--border); color: var(--text); }
+  .q-option.selected { border-color: var(--accent); color: var(--accent); background: rgba(78,154,241,0.08); }
+  .q-option.correct { border-color: var(--green); color: var(--green); background: rgba(61,214,140,0.08); }
+  .q-option.wrong { border-color: var(--red); color: var(--red); background: rgba(255,123,114,0.08); }
+  .q-option.disabled { cursor: not-allowed; }
+  .q-letter { font-family: 'Source Code Pro', monospace; font-size: 11px; min-width: 20px; }
+
+  .quiz-submit-row { display: flex; align-items: center; justify-content: space-between; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-soft); }
+  .quiz-result { font-size: 13px; font-weight: 500; }
+  .quiz-result.good { color: var(--green); }
+  .quiz-result.bad { color: var(--red); }
+  .quiz-retake-btn { font-size: 12px; color: var(--text-dim); cursor: pointer; text-decoration: underline; background: none; border: none; padding: 0; }
+  .quiz-retake-btn:hover { color: var(--text-muted); }
+
+  /* ─── RATING SECTION ─── */
+  .rating-section { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.25rem; box-shadow: 0 2px 8px var(--shadow); }
+  .rating-label { font-size: 14px; color: var(--text-muted); margin-bottom: 1rem; }
+  .stars-row { display: flex; gap: 8px; margin-bottom: 0.75rem; }
+  .star { font-size: 28px; cursor: pointer; transition: all 0.15s; color: var(--surface3); line-height: 1; user-select: none; filter: grayscale(1); }
+  .star:hover, .star.active { color: var(--gold); filter: grayscale(0); transform: scale(1.1); }
+  .rating-feedback { font-size: 12px; color: var(--text-muted); min-height: 18px; }
+  .rating-saved { font-size: 12px; color: var(--green); display: none; }
+
+  /* ─── NAV BUTTONS ─── */
+  .nav-row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-soft); }
+  .btn { font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 500; padding: 9px 22px; border-radius: var(--radius-sm); border: 1px solid var(--border-soft); cursor: pointer; transition: all 0.15s; background: var(--surface); color: var(--text-muted); }
+  .btn:hover { background: var(--surface2); color: var(--text); border-color: var(--border); }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: #3b88e0; border-color: #3b88e0; }
+
+  /* ─── ACTIVITY NAV BUTTONS ─── */
+  .activity-nav-row { display: flex; gap: 10px; justify-content: space-between; align-items: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-soft); }
+
+  /* ─── CONGRATS POPUP ─── */
+  .popup-overlay {
+    display: none; position: fixed; inset: 0; z-index: 9999;
+    background: rgba(0,0,0,0.65); backdrop-filter: blur(8px);
+    align-items: center; justify-content: center;
+  }
+  .popup-overlay.visible { display: flex; animation: overlayIn 0.25s ease; }
+  @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+  .popup-box {
+    background: var(--surface);
+    border: 1px solid rgba(78,154,241,0.25);
+    border-radius: 20px; padding: 2.5rem;
+    max-width: 440px; width: 90%; text-align: center;
+    position: relative; animation: popupIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 0 80px rgba(78,154,241,0.15);
+  }
+  @keyframes popupIn { from { opacity: 0; transform: scale(0.8) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  .popup-confetti { font-size: 52px; margin-bottom: 1rem; animation: bounce 0.6s ease 0.2s both; }
+  @keyframes bounce { 0% { transform: scale(0); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+  .popup-title { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 0.5rem; }
+  .popup-sub { font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 0.5rem; }
+  .popup-lesson-name { font-family: 'Source Code Pro', monospace; font-size: 12px; color: var(--accent); margin-bottom: 1.75rem; }
+  .popup-question { font-size: 15px; color: var(--text); font-weight: 500; margin-bottom: 1.25rem; }
+  .popup-actions { display: flex; gap: 12px; justify-content: center; }
+  .popup-btn { font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; padding: 11px 28px; border-radius: 50px; border: none; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 8px; }
+  .popup-btn-yes { background: var(--accent); color: #fff; }
+  .popup-btn-yes:hover { background: #3b88e0; transform: translateY(-1px); }
+  .popup-btn-no { background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border-soft); }
+  .popup-btn-no:hover { background: var(--surface3); color: var(--text); }
+  .popup-progress-dots { display: flex; gap: 6px; justify-content: center; margin-top: 1.5rem; }
+  .pdot { width: 8px; height: 8px; border-radius: 50%; background: var(--surface3); transition: background 0.2s; }
+  .pdot.done { background: var(--green); }
+  .pdot.current { background: var(--accent); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 820px) {
+    .sidebar { width: 220px; } .main { margin-left: 220px; }
+    .hero::after { display: none; }
+    .hero-title, .home-title { font-size: 30px; }
+    .content { padding: 1.5rem; }
+    .home-lessons-preview { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .sidebar { display: none; } .main { margin-left: 0; }
+    .home-title { font-size: 36px; }
+    .home-lessons-preview { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-main); }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent-dim); }
+</style>
+</head>
+<body>
+
+<!-- ─── SIDEBAR ─── -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-badge">CP 1</div>
+    <div class="brand-title">Digital Library</div>
+    <div class="brand-sub">Computer Programming 1</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Lessons</div>
+    <button class="nav-item" id="nav-0" onclick="showLesson(0, this)">
+      <span class="nav-num">01</span><span class="nav-label">Introduction to C++</span><span class="nav-check" id="check-0"></span>
+    </button>
+    <button class="nav-item" id="nav-1" onclick="showLesson(1, this)">
+      <span class="nav-num">02</span><span class="nav-label">Arithmetic Operations</span><span class="nav-check" id="check-1"></span>
+    </button>
+    <button class="nav-item" id="nav-2" onclick="showLesson(2, this)">
+      <span class="nav-num">03</span><span class="nav-label">If / Else Statements</span><span class="nav-check" id="check-2"></span>
+    </button>
+    <button class="nav-item" id="nav-3" onclick="showLesson(3, this)">
+      <span class="nav-num">04</span><span class="nav-label">Types of Loops</span><span class="nav-check" id="check-3"></span>
+    </button>
+    <button class="nav-item" id="nav-4" onclick="showLesson(4, this)">
+      <span class="nav-num">05</span><span class="nav-label">Arrays</span><span class="nav-check" id="check-4"></span>
+    </button>
+  </nav>
+  <div class="sidebar-footer">C++ Fundamentals &mdash; 5 Lessons</div>
+</aside>
+
+<!-- ─── MAIN ─── -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-breadcrumb">
+      <span style="cursor:pointer; color: var(--text-muted);" onclick="goHome()">CP1 Library</span>
+      &rsaquo; <span id="topbar-title">Home</span>
+    </div>
+    <div class="topbar-right">
+      <div class="progress-bar-wrap">
+        <span class="progress-label">Progress</span>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width: 0%"></div></div>
+        <span class="progress-label" id="progress-text">0 / 5</span>
+      </div>
+      <button class="theme-toggle" onclick="toggleTheme()" id="theme-toggle-btn">
+        <span class="theme-toggle-icon" id="theme-icon">☀️</span>
+        <span class="theme-toggle-label" id="theme-label">Light</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ─── HOME SCREEN ─── -->
+  <div class="home-screen" id="home-screen">
+    <div class="home-hero">
+      <div class="home-bg-code">#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+  cout &lt;&lt; "Hello, World!";
+  return 0;
+}</div>
+      <div class="home-bg-code2">int arr[5] = {1,2,3,4,5};
+for (int i=0; i&lt;5; i++) {
+  cout &lt;&lt; arr[i];
+}
+
+if (score &gt;= 90) {
+  cout &lt;&lt; "Grade A";
+}</div>
+      <div class="home-badge">✦ C++ Fundamentals</div>
+      <div class="home-title">Learn <em>C++</em><br>from the ground up.</div>
+      <div class="home-desc">A structured digital library covering the essentials of C++ — from syntax and control flow to loops and data structures. Watch, quiz, and rate every lesson.</div>
+      <div class="home-stats-row">
+        <div class="hstat"><div class="hstat-num">5</div><div class="hstat-label">Lessons</div></div>
+        <div class="hstat"><div class="hstat-num">5</div><div class="hstat-label">Videos</div></div>
+        <div class="hstat"><div class="hstat-num">15</div><div class="hstat-label">Quiz Questions</div></div>
+        <div class="hstat"><div class="hstat-num">C++</div><div class="hstat-label">Language</div></div>
+      </div>
+      <button class="lets-learn-btn" onclick="showLesson(0, document.getElementById('nav-0'))">
+        Let's Learn <span class="btn-arrow">→</span>
+      </button>
+      <div class="home-lessons-preview">
+        <div class="preview-card" onclick="showLesson(0, document.getElementById('nav-0'))"><div class="preview-num">01</div><div class="preview-name">Intro to C++</div></div>
+        <div class="preview-card" onclick="showLesson(1, document.getElementById('nav-1'))"><div class="preview-num">02</div><div class="preview-name">Arithmetic Ops</div></div>
+        <div class="preview-card" onclick="showLesson(2, document.getElementById('nav-2'))"><div class="preview-num">03</div><div class="preview-name">If / Else</div></div>
+        <div class="preview-card" onclick="showLesson(3, document.getElementById('nav-3'))"><div class="preview-num">04</div><div class="preview-name">Loops</div></div>
+        <div class="preview-card" onclick="showLesson(4, document.getElementById('nav-4'))"><div class="preview-num">05</div><div class="preview-name">Arrays</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── LESSON VIEW ─── -->
+  <div class="lesson-view" id="lesson-view">
+    <div class="hero">
+      <span class="hero-tag">C++ Fundamentals</span>
+      <div class="hero-title">Learn <em>C++</em> from the ground up.</div>
+      <div class="hero-desc">A structured digital library covering the essentials of C++.</div>
+    </div>
+
+    <div class="content">
+
+      <!-- ══════════════ LESSON 01 ══════════════ -->
+      <div class="lesson-panel" id="panel-0">
+
+        <!-- LESSON PAGE -->
+        <div class="lesson-page" id="lesson-page-0">
+          <div class="lesson-header">
+            <div class="lesson-meta">Lesson 01</div>
+            <div class="lesson-title">Introduction to C++</div>
+            <div class="lesson-desc">Understand what C++ is, where it came from, and where it's used in the real world.</div>
+          </div>
+          <div class="video-section">
+            <div class="section-label">🎥 Video Lesson</div>
+            <div class="video-embed-wrap">
+              <iframe 
+    width="560" 
+    height="315" 
+    src="https://www.youtube.com/embed/s0g4ty29Xgg" 
+    title="Introduction to C++"
+    frameborder="0" 
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+    allowfullscreen>
+</iframe>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title"><div class="card-icon">?</div> What is C++?</div>
+            <p class="prose">C++ is a cross-platform, statically typed, compiled, and general-purpose programming language. It bridges both high-level abstractions and low-level hardware control.</p>
+            <ul class="blist">
+              <li><strong>Object-Oriented</strong> — supports classes, inheritance, and polymorphism</li>
+              <li><strong>High Performance</strong> — compiled directly to machine code, extremely fast</li>
+              <li><strong>Rich Standard Library</strong> — the STL provides data structures and algorithms</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title"><div class="card-icon">★</div> Who created C++?</div>
+            <p class="prose"><strong>Bjarne Stroustrup</strong> developed C++ at Bell Labs in 1979. Originally called "C with Classes," it was renamed C++ in 1983. The <code>++</code> operator signifies the increment — an advancement beyond C.</p>
+          </div>
+          <div class="card">
+            <div class="card-title"><div class="card-icon">◆</div> Applications of C++</div>
+            <ul class="blist">
+              <li><strong>Browsers</strong> — Chrome, Firefox rendering engines are built with C++</li>
+              <li><strong>Compilers</strong> — many language compilers are written in C++</li>
+              <li><strong>Embedded Systems</strong> — medical devices, flight control, automotive electronics</li>
+              <li><strong>Database Software</strong> — MySQL and MongoDB use C++ for high-speed data handling</li>
+            </ul>
+          </div>
+
+          <!-- RATING -->
+          <div class="rating-section">
+            <div class="card-title"><div class="card-icon">⭐</div> Rate this Lesson</div>
+            <div class="rating-label">How helpful was this lesson?</div>
+            <div class="stars-row" id="stars-0">
+              <span class="star" onclick="setRating(0,1)" onmouseover="hoverRating(0,1)" onmouseout="resetHover(0)">★</span>
+              <span class="star" onclick="setRating(0,2)" onmouseover="hoverRating(0,2)" onmouseout="resetHover(0)">★</span>
+              <span class="star" onclick="setRating(0,3)" onmouseover="hoverRating(0,3)" onmouseout="resetHover(0)">★</span>
+              <span class="star" onclick="setRating(0,4)" onmouseover="hoverRating(0,4)" onmouseout="resetHover(0)">★</span>
+              <span class="star" onclick="setRating(0,5)" onmouseover="hoverRating(0,5)" onmouseout="resetHover(0)">★</span>
+            </div>
+            <div class="rating-feedback" id="rating-label-0">Click a star to rate</div>
+            <div class="rating-saved" id="rating-saved-0">✓ Rating saved!</div>
+          </div>
+
+          <div class="proceed-activity-wrap">
+            <div class="proceed-activity-title">🧠 Ready to test your knowledge?</div>
+            <div class="proceed-activity-sub">You've finished the lesson content. Head over to the activity section to complete the quiz and mark this lesson as done.</div>
+            <button class="proceed-activity-btn" onclick="showActivity(0)">
+              Proceed to Activity <span class="arrow">→</span>
+            </button>
+          </div>
+
+          <div class="nav-row">
+            <button class="btn" onclick="goHome()">⌂ Home</button>
+          </div>
+        </div>
+
+        <!-- ACTIVITY PAGE -->
+        <div class="activity-page" id="activity-page-0">
+          <div class="activity-header">
+            <div class="activity-icon">🧠</div>
+            <div class="activity-header-text">
+              <div class="activity-meta">Lesson 01 — Activity</div>
+              <div class="activity-title">Quiz: Introduction to C++</div>
+              <div class="activity-sub">Answer all 3 questions to complete this lesson.</div>
+            </div>
+          </div>
+
+          <div class="quiz-question">
+            <div class="q-num">Q1 of 3</div>
+            <div class="q-text">Who created the C++ programming language?</div>
+            <div class="q-options" id="q0-0">
+              <div class="q-option" onclick="selectOption(0,0,0,1)"><span class="q-letter">A</span> Dennis Ritchie</div>
+              <div class="q-option" onclick="selectOption(0,0,1,1)"><span class="q-letter">B</span> Bjarne Stroustrup</div>
+              <div class="q-option" onclick="selectOption(0,0,2,1)"><span class="q-letter">C</span> Linus Torvalds</div>
+              <div class="q-option" onclick="selectOption(0,0,3,1)"><span class="q-letter">D</span> James Gosling</div>
+            </div>
+          </div>
+          <div class="quiz-question">
+            <div class="q-num">Q2 of 3</div>
+            <div class="q-text">What does the "++" in C++ represent?</div>
+            <div class="q-options" id="q0-1">
+              <div class="q-option" onclick="selectOption(0,1,0,2)"><span class="q-letter">A</span> Double speed</div>
+              <div class="q-option" onclick="selectOption(0,1,1,2)"><span class="q-letter">B</span> Addition operator</div>
+              <div class="q-option" onclick="selectOption(0,1,2,2)"><span class="q-letter">C</span> Increment — an advancement over C</div>
+              <div class="q-option" onclick="selectOption(0,1,3,2)"><span class="q-letter">D</span> Two programming paradigms</div>
+            </div>
+          </div>
+          <div class="quiz-question">
+            <div class="q-num">Q3 of 3</div>
+            <div class="q-text">Which database uses C++ for high-speed data handling?</div>
+            <div class="q-options" id="q0-2">
+              <div class="q-option" onclick="selectOption(0,2,0,0)"><span class="q-letter">A</span> MySQL</div>
+              <div class="q-option" onclick="selectOption(0,2,1,0)"><span class="q-letter">B</span> SQLite</div>
+              <div class="q-option" onclick="selectOption(0,2,2,0)"><span class="q-letter">C</span> PostgreSQL</div>
+              <div class="q-option" onclick="selectOption(0,2,3,0)"><span class="q-letter">D</span> Redis</div>
+            </div>
+          </div>
+
+          <div class="activity-nav-row">
+            <button class="back-to-lesson-btn" onclick="showLessonPage(0)">← Back to Lesson</button>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <div class="quiz-result" id="quiz-result-0"></div>
+              <button class="quiz-retake-btn" id="retake-0" style="display:none" onclick="retakeQuiz(0)">Retake quiz</button>
+              <button class="btn btn-primary" id="quiz-submit-0" onclick="submitQuiz(0)">Submit Quiz</button>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; margin-top:1rem;">
+            <button class="btn btn-primary" id="next-btn-0" style="display:none;" onclick="completeAndNext(0)">Complete & Next Lesson →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════ LESSON 02 ══════════════ -->
+      <div class="lesson-panel" id="panel-1">
+        <div class="lesson-page" id="lesson-page-1">
+          <div class="lesson-header">
+            <div class="lesson-meta">Lesson 02</div>
+            <div class="lesson-title">Arithmetic Operations</div>
+            <div class="lesson-desc">The four basic operators and how C++ handles integer vs floating-point division.</div>
+          </div>
+          <div class="video-section">
+            <div class="section-label">🎥 Video Lesson</div>
+            <div class="video-embed-wrap">
+              <iframe 
+    width="560" 
+    height="315" 
+    src="https://www.youtube.com/embed/eE9MnoS0lc0" 
+    title="C++ Arrays"
+    frameborder="0" 
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+    allowfullscreen>
+</iframe>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title"><div class="card-icon">+</div> Addition</div>
+            <p class="prose">Finds the sum of two values.</p>
+            <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div><span class="code-lang">C++</span></div><div class="code-body"><pre><span class="ty">int</span> <span class="id">sum</span> <span class="op">=</span> <span class="nm">15</span> <span class="op">+</span> <span class="nm">10</span>;  <span class="cm">// sum is 25</span></pre></div></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><div class="card-icon">−</div> Subtraction</div>
+            <p class="prose">Finds the difference between two values.</p>
+            <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div><span class="code-lang">C++</span></div><div class="code-body"><pre><span class="ty">int</span> <span class="id">diff</span> <span class="op">=</span> <span class="nm">50</span> <span class="op">-</span> <span class="nm">20</span>;  <span class="cm">// diff is 30</span></pre></div></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><div class="card-icon">×</div> Multiplication</div>
+            <p class="prose">Computes the product of two values.</p>
+            <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div><span class="code-lang">C++</span></div><div class="code-body"><pre><span class="ty">int</span> <span class="id">product</span> <span class="op">=</span> <span class="nm">6</span> <span class="op">*</span> <span class="nm">7</span>;  <span class="cm">// product is 42</span></pre></div></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><div class="card-icon">÷</div> Division</div>
+            <ul class="blist">
+              <li><strong>Integer division</strong> — truncates: <code>10 / 3 → 3</code></li>
+              <li><strong>Float division</strong> — keeps decimal: <code>10.0 / 3.0 → 3.33333</code></li>
+            </ul>
+          </div>
+          <div class="rating-section">
+            <div class="card-title"><div class="card-icon">⭐</div> Rate this Lesson</div>
+            <div class="rating-label">How helpful was this lesson?</div>
+            <div class="stars-row" id="stars-1">
+              <span class="star" onclick="setRating(1,1)" onmouseover="hoverRating(1,1)" onmouseout="resetHover(1)">★</span>
+              <span class="star" onclick="setRating(1,2)" onmouseover="hoverRating(1,2)" onmouseout="resetHover(1)">★</span>
+              <span class="star" onclick="setRating(1,3)" onmouseover="hoverRating(1,3)" onmouseout="resetHover(1)">★</span>
+              <span class="star" onclick="setRating(1,4)" onmouseover="hoverRating(1,4)" onmouseout="resetHover(1)">★</span>
+              <span class="star" onclick="setRating(1,5)" onmouseover="hoverRating(1,5)" onmouseout="resetHover(1)">★</span>
+            </div>
+            <div class="rating-feedback" id="rating-label-1">Click a star to rate</div>
+            <div class="rating-saved" id="rating-saved-1">✓ Rating saved!</div>
+          </div>
+          <div class="proceed-activity-wrap">
+            <div class="proceed-activity-title">🧠 Ready to test your knowledge?</div>
+            <div class="proceed-activity-sub">You've finished the lesson content. Head over to the activity section to complete the quiz.</div>
+            <button class="proceed-activity-btn" onclick="showActivity(1)">Proceed to Activity <span class="arrow">→</span></button>
+          </div>
+          <div class="nav-row">
+            <button class="btn" onclick="goHome()">⌂ Home</button>
+            <button class="btn" onclick="showLesson(0, document.getElementById('nav-0'))">← Back</button>
+          </div>
+        </div>
+
+        <div class="activity-page" id="activity-page-1">
+          <div class="activity-header">
+            <div class="activity-icon">🧠</div>
+            <div class="activity-header-text">
+              <div class="activity-meta">Lesson 02 — Activity</div>
+              <div class="activity-title">Quiz: Arithmetic Operations</div>
+              <div class="activity-sub">Answer all 3 questions to complete this lesson.</div>
+            </div>
+          </div>
+          <div class="quiz-question">
+            <div class="q-num">Q1 of 3</div>
+            <div class="q-text">What is the result of <code>10 / 3</code> in C++ integer division?</div>
+            <div class="q-options" id="q1-0">
+              <div class="q-option" onclick="selectOption(1,0,0,0)"><span class="q-letter">A</span> 3</div>
+              <div class="q-option" onclick="selectOption(1,0,1,0)"><span class="q-letter">B</span> 3.33</div>
+              <div class="q-option" onclick="selectOption(1,0,2,0)"><span class="q-letter">C</span> 4</div>
+              <div class="q-option" onclick="selectOption(1,0,3,0)"><span class="q-letter">D</span> 3.0</div>
+            </div>
+          </div>
+          <div class="quiz-question">
+            <div class="q-num">Q2 of 3</div>
+            <div class="q-text">What operator is used for multiplication in C++?</div>
+            <div class="q-options" id="q1-1">
+              <div class="q-option" onclick="selectOption(1,1,0,2)"><span class="q-letter">A</span> x</div>
+              <div class="q-option" onclick="selectOption(1,1,1,2)"><span class="q-letter">B</span> ×</div>
+              <div class="q-option" onclick="selectOption(1,1,2,2)"><span class="q-letter">C</span> *</div>
+              <div class="q-option" onclick="selectOption(1,1,3,2)"><span class="q-letter">D</span> ^</div>
+            </div>
+          </div>
+          <div class="quiz-question">
+            <div class="q-num">Q3 of 3</div>
+            <div class="q-text">What is the result of <code>10.0 / 4.0</code>?</div>
+            <div class="q-options" id="q1-2">
+              <div class="q-option" onclick="selectOption(1,2,0,1)"><span class="q-letter">A</span> 2</div>
+              <div class="q-option" onclick="selectOption(1,2,1,1)"><span class="q-letter">B</span> 2.5</div>
+              <div class="q-option" onclick="selectOption(1,2,2,1)"><span class="q-letter">C</span> 2.0</div>
+              <div class="q-option" onclick="selectOption(1,2,3,1)"><span class="q-letter">D</span> 3</div>
+            </div>
+          </div>
+          <div class="activity-nav-row">
+            <button class="back-to-lesson-btn" onclick="showLessonPage(1)">← Back to Lesson</button>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <div class="quiz-result" id="quiz-result-1"></div>
+              <button class="quiz-retake-btn" id="retake-1" style="display:none" onclick="retakeQuiz(1)">Retake quiz</button>
+              <button class="btn btn-primary" id="quiz-submit-1" onclick="submitQuiz(1)">Submit Quiz</button>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; margin-top:1rem;">
+            <button class="btn btn-primary" id="next-btn-1" style="display:none;" onclick="completeAndNext(1)">Complete & Next Lesson →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════ LESSON 03 ══════════════ -->
+      <div class="lesson-panel" id="panel-2">
+        <div class="lesson-page" id="lesson-page-2">
+          <div class="lesson-header">
+            <div class="lesson-meta">Lesson 03</div>
+            <div class="lesson-title">If / Else Statements</div>
+            <div class="lesson-desc">Control the flow of your program by executing code conditionally.</div>
+          </div>
+          <div class="video-section">
+            <div class="section-label">🎥 Video Lesson</div>
+            <div class="video-embed-wrap">
+              <iframe 
+    width="560" 
+    height="315" 
+    src="https://www.youtube.com/embed/jNl5gJ_xSNQ" 
+    title="C++ Lesson 3"
+    frameborder="0" 
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+    allowfullscreen>
+</iframe>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title"><div class="card-icon">if</div> If statement</div>
+            <p class="prose">Executes a block of code only when the condition is true.</p>
+            <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div><span class="code-lang">C++</span></div><div class="code-body"><pre><span class="ty">int</span> <span class="id">age</span> <span class="op">=</span> <span class="nm">20</span>;
+<span class="kw">if</span> (<span class="id">age</span> <span class="op">>=</span> <span class="nm">18</span>) {
+    <span class="id">std</span>::<span class="fn">cout</span> <span class="op"><<</span> <span class="st">"You are an adult."</span>;
+}</pre></div></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><div class="card-icon">el</div> Else statement</div>
+            <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div><span class="code-lang">C++</span></div><div class="code-body"><pre><span class="ty">int</span> <span class="id">time</span> <span class="op">=</span> <span class="nm">20</span>;
+<span class="kw">if</span> (<span class="id">time</span> <span class="op">&lt;</span> <span class="nm">18</span>) {
+    <span class="id">std</span>::<span class="fn">cout</span> <span class="op"><<</span> <span class="st">"Good day."</span>;
+} <span class="kw">else</span> {
+    <span class="id">std</span>::<span class="fn">cout</span> <span class="op"><<</span> <span class="st">"Good evening."</span>;
+}</pre></div></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><div class="card-icon">ei</div> Else if</div>
+            <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div><span class="code-lang">C++</span></div><div class="code-body"><pre><span class="ty">int</span> <span class="id">score</span> <span class="op">=</span> <span class="nm">85</span>;
+<span class="kw">if</span> (<span class="id">score</span> <span class="op">>=</span> <span class="nm">90</span>) {
+    <span class="id">std</span>::<span class="fn">cout</span> <span class="op"><<</span> <span class="st">"Grade: A"</span>;
+} <span class="kw">else if</span> (<span class="id">score</span> <span class="op">>=</span> <span class="nm">80</span>) {
+    <span class="id">std</span>::<span class="fn">cout</span> <span class="op"><<</span> <span class="st">"Grade: B"</span>;  <span class="cm">// executes</span>
+} <span class="kw">else</span> {
+    <span class="id">std</span>::<span class="fn">cout</span> <span class="op"><<</span> <span class="st">"Grade: C"</span>;
+}</pre></div></div>
+          </div>
+          <div class="rating-section">
+            <div class="card-title"><div class="card-icon">⭐</div> Rate this Lesson</div>
+            <div class="rating-label">How helpful was this lesson?</div>
+            <div class="stars-row" id="stars-2">
+              <span class="star" onclick="setRating(2,1)" onmouseover="hoverRating(2,1)" onmouseout="resetHover(2)">★</span>
+              <span class="star" onclick="setRating(2,2)" onmouseover="hoverRating(2,2)" onmouseout="resetHover(2)">★</span>
+              <span class="star" onclick="setRating(2,3)" onmouseover="hoverRating(2,3)" onmouseout="resetHover(2)">★</span>
+              <span class="star" onclick="setRating(2,4)" onmouseover="hoverRating(2,4)" onmouseout="resetHover(2)">★</span>
+              <span class="star" onclick="setRating(2,5)" onmouseover="hoverRating(2,5)" onmouseout="resetHover(2)">★</span>
+            </div>
+            <div class="rating-feedback" id="rating-label-2">Click a star to rate</div>
+            <div class="rating-saved" id="rating-saved-2">✓ Rating saved!</div>
+          </div>
+          <div class="proceed-activity-wrap">
+            <div class="proceed-activity-title">🧠 Ready to test your knowledge?</div>
+            <div class="proceed-activity-sub">You've finished the lesson content. Head over to the activity section to complete the quiz.</div>
+            <button class="proceed-activity-btn" onclick="showActivity(2)">Proceed to Activity <span class="arrow">→</span></button>
+          </div>
+          <div class="nav-row">
+            <button class="btn" onclick="goHome()">⌂ Home</button>
+            <button class="btn" onclick="showLesson(1, document.getElementById('nav-1'))">← Back</button>
+          </div>
+        </div>
+
+        <div class="activity-page" id="activity-page-2">
+          <div class="activity-header">
+            <div class="activity-icon">🧠</div>
+            <div class="activity-header-text">
+              <div class="activity-meta">Lesson 03 — Activity</div>
+              <div class="activity-title">Quiz: If / Else Statements</div>
+              <div class="activity-sub">Answer all 3 questions to complete this lesson.</div>
+            </div>
+          </div>
+          <div class="quiz-question">
+            <div class="q-num">Q1 of 3</div>
+            <div class="q-text">When does an <code>if</code> block execute?</div>
+            <div class="q-options" id="q2-0">
+              <div class="q-option" onclick="selectOption(2,0,0,0)"><span class="q-letter">A</span> When the condition is true</div>
+              <div class="q-option" onclick="selectOption(2,0,1,0)"><span class="q-letter">B</span> Always</div>
+              <div class="q-option" onclick="selectOption(2,0,2,0)"><span class="q-letter">C</span> When the condition is false</div>
+              <div class="q-option" onclick="selectOption(2,0,3,0)"><span class="q-letter">D</span> Only once</div>
+            </div>
+          </div>
+          <div class="quiz-question">
+            <div class="q-num">Q2 of 3</div>
+            <div class="q-text">Given <code>score = 85</code>, what grade is printed if <code>≥90 = A</code>, <code>≥80 = B</code>, else <code>C</code>?</div>
+            <div class="q-options" id="q2-1">
+              <div class="q-option" onclick="selectOption(2,1,0,1)"><span class="q-letter">A</span> A</div>
+              <div class="q-option" onclick="selectOption(2,1,1,1)"><span class="q-letter">B</span> B</div>
+              <div class="q-option" onclick="selectOption(2,1,2,1)"><span class="q-letter">C</span> C</div>
+              <div class="q-option" onclick="selectOption(2,1,3,1)"><span class="q-letter">D</span> Nothing</div>
+            </div>
+          </div>
+          <div class="quiz-question">
+            <div class="q-num">Q3 of 3</div>
+            <div class="q-text">Which keyword handles a secondary condition after <code>if</code> fails?</div>
+            <div class="q-options" id="q2-2">
+              <div class="q-option" onclick="selectOption(2,2,0,2)"><span class="q-letter">A</span> elif</div>
+              <div class="q-option" onclick="selectOption(2,2,1,2)"><span class="q-letter">B</span> otherwise</div>
+              <div class="q-option" onclick="selectOption(2,2,2,2)"><span class="q-letter">C</span> else if</div>
+              <div class="q-option" onclick="selectOption(2,2,3,2)"><span class="q-letter">D</span> then</div>
+            </div>
+          </div>
+          <div class="activity-nav-row">
+            <button class="back-to-lesson-btn" onclick="showLessonPage(2)">← Back to Lesson</button>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <div class="quiz-result" id="quiz-result-2"></div>
+              <button class="quiz-retake-btn" id="retake-2" style="display:none" onclick="retakeQuiz(2)">Retake quiz</button>
+              <button class="btn btn-primary" id="quiz-submit-2" onclick="submitQuiz(2)">Submit Quiz</button>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; margin-top:1rem;">
+            <button class="btn btn-primary" id="next-btn-2" style="display:none;" onclick="completeAndNext(2)">Complete & Next Lesson →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════ LESSON 04 ══════════════ -->
+      <div class="lesson-panel" id="panel-3">
+        <div class="lesson-page" id="lesson-page-3">
+          <div class="lesson-header">
+            <div class="lesson-meta">Lesson 04</div>
+            <div class="lesson-title">Types of Loops in C++</div>
+            <div class="lesson-desc">Repeat blocks of code efficiently using C++'s three loop constructs.</div>
+          </div>
+          <div class="video-section">
+            <div class="section-label">🎥 Video Lesson</div>
+            <div class="video-embed-wrap">
+             <iframe 
+    width="560" 
+    height="315" 
+    src="https://www.youtube.com/embed/9-BjXs1vMSc" 
+    title="C++ Lesson 4"
+    frameborder="0" 
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+    allowfullscreen>
+</iframe>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title"><div class="card-icon">for</div> for loop</div>
+            <p class="prose">Best used when the number of iterations is known.</p>
+            <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div><span class="code-lang">C++</span></div><div class="code-body"><pre><span class="kw">for</span> (<span class="ty">int</span> <span class="id">i</span> <span class="op">=</span> <span class="nm">1</span>; <span class="id">i</span> <span class="op">&lt;=</span> <span class="nm">5</span>; <span class="id">i</span><span class="op">++</span>) {
+    <span class="id">cout</span> <span class="op">&lt;&lt;</span> <span class="id">i</span> <span class="op">&lt;&lt;</span> <span class="id">endl</span>;
+}</pre></div></div>
+            <div class="output-box"><div class="output-label">Output</div><pre>1  2  3  4  5</pre></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><div class="card-icon">whi</div> while loop</div>
+            <p class="prose">Use when the number of iterations is unknown — runs as long as condition is true.</p>
+            <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div><span class="code-lang">C++</span></div><div class="code-body"><pre><span class="ty">int</span> <span class="id">count</span> <span class="op">=</span> <span class="nm">1</span>;
+<span class="kw">while</span> (<span class="id">count</span> <span class="op">&lt;=</span> <span class="nm">5</span>) {
+    <span class="id">cout</span> <span class="op">&lt;&lt;</span> <span class="id">count</span><span class="op">++</span> <span class="op">&lt;&lt;</span> <span class="id">endl</span>;
+}</pre></div></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><div class="card-icon">do</div> do-while loop</div>
+            <p class="prose">Executes at least once, then checks the condition.</p>
+            <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div><span class="code-lang">C++</span></div><div class="code-body"><pre><span class="ty">int</span> <span class="id">count</span> <span class="op">=</span> <span class="nm">1</span>;
+<span class="kw">do</span> {
+    <span class="id">cout</span> <span class="op">&lt;&lt;</span> <span class="id">count</span><span class="op">++</span>;
+} <span class="kw">while</span> (<span class="id">count</span> <span class="op">&lt;=</span> <span class="nm">5</span>);</pre></div></div>
+          </div>
+          <div class="pill-row">
+            <span class="pill">for → known count</span>
+            <span class="pill gold">while → unknown count</span>
+            <span class="pill green">do-while → run at least once</span>
+          </div>
+          <div style="margin-top:1.25rem;" class="rating-section">
+            <div class="card-title"><div class="card-icon">⭐</div> Rate this Lesson</div>
+            <div class="rating-label">How helpful was this lesson?</div>
+            <div class="stars-row" id="stars-3">
+              <span class="star" onclick="setRating(3,1)" onmouseover="hoverRating(3,1)" onmouseout="resetHover(3)">★</span>
+              <span class="star" onclick="setRating(3,2)" onmouseover="hoverRating(3,2)" onmouseout="resetHover(3)">★</span>
+              <span class="star" onclick="setRating(3,3)" onmouseover="hoverRating(3,3)" onmouseout="resetHover(3)">★</span>
+              <span class="star" onclick="setRating(3,4)" onmouseover="hoverRating(3,4)" onmouseout="resetHover(3)">★</span>
+              <span class="star" onclick="setRating(3,5)" onmouseover="hoverRating(3,5)" onmouseout="resetHover(3)">★</span>
+            </div>
+            <div class="rating-feedback" id="rating-label-3">Click a star to rate</div>
+            <div class="rating-saved" id="rating-saved-3">✓ Rating saved!</div>
+          </div>
+          <div class="proceed-activity-wrap">
+            <div class="proceed-activity-title">🧠 Ready to test your knowledge?</div>
+            <div class="proceed-activity-sub">You've finished the lesson content. Head over to the activity section to complete the quiz.</div>
+            <button class="proceed-activity-btn" onclick="showActivity(3)">Proceed to Activity <span class="arrow">→</span></button>
+          </div>
+          <div class="nav-row">
+            <button class="btn" onclick="goHome()">⌂ Home</button>
+            <button class="btn" onclick="showLesson(2, document.getElementById('nav-2'))">← Back</button>
+          </div>
+        </div>
+
+        <div class="activity-page" id="activity-page-3">
+          <div class="activity-header">
+            <div class="activity-icon">🧠</div>
+            <div class="activity-header-text">
+              <div class="activity-meta">Lesson 04 — Activity</div>
+              <div class="activity-title">Quiz: Types of Loops</div>
+              <div class="activity-sub">Answer all 3 questions to complete this lesson.</div>
+            </div>
+          </div>
+          <div class="quiz-question">
+            <div class="q-num">Q1 of 3</div>
+            <div class="q-text">Which loop is best when you know exactly how many times to iterate?</div>
+            <div class="q-options" id="q3-0">
+              <div class="q-option" onclick="selectOption(3,0,0,0)"><span class="q-letter">A</span> for loop</div>
+              <div class="q-option" onclick="selectOption(3,0,1,0)"><span class="q-letter">B</span> while loop</div>
+              <div class="q-option" onclick="selectOption(3,0,2,0)"><span class="q-letter">C</span> do-while loop</div>
+              <div class="q-option" onclick="selectOption(3,0,3,0)"><span class="q-letter">D</span> repeat loop</div>
+            </div>
+          </div>
+          <div class="quiz-question">
+            <div class="q-num">Q2 of 3</div>
+            <div class="q-text">What is unique about the <code>do-while</code> loop?</div>
+            <div class="q-options" id="q3-1">
+              <div class="q-option" onclick="selectOption(3,1,0,1)"><span class="q-letter">A</span> It runs faster</div>
+              <div class="q-option" onclick="selectOption(3,1,1,1)"><span class="q-letter">B</span> It always executes at least once</div>
+              <div class="q-option" onclick="selectOption(3,1,2,1)"><span class="q-letter">C</span> It checks the condition before running</div>
+              <div class="q-option" onclick="selectOption(3,1,3,1)"><span class="q-letter">D</span> It can't use a counter</div>
+            </div>
+          </div>
+          <div class="quiz-question">
+            <div class="q-num">Q3 of 3</div>
+            <div class="q-text">In a <code>for</code> loop <code>for(int i=0; i&lt;5; i++)</code>, how many times does it run?</div>
+            <div class="q-options" id="q3-2">
+              <div class="q-option" onclick="selectOption(3,2,0,1)"><span class="q-letter">A</span> 4</div>
+              <div class="q-option" onclick="selectOption(3,2,1,1)"><span class="q-letter">B</span> 5</div>
+              <div class="q-option" onclick="selectOption(3,2,2,1)"><span class="q-letter">C</span> 6</div>
+              <div class="q-option" onclick="selectOption(3,2,3,1)"><span class="q-letter">D</span> Infinite</div>
+            </div>
+          </div>
+          <div class="activity-nav-row">
+            <button class="back-to-lesson-btn" onclick="showLessonPage(3)">← Back to Lesson</button>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <div class="quiz-result" id="quiz-result-3"></div>
+              <button class="quiz-retake-btn" id="retake-3" style="display:none" onclick="retakeQuiz(3)">Retake quiz</button>
+              <button class="btn btn-primary" id="quiz-submit-3" onclick="submitQuiz(3)">Submit Quiz</button>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; margin-top:1rem;">
+            <button class="btn btn-primary" id="next-btn-3" style="display:none;" onclick="completeAndNext(3)">Complete & Next Lesson →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════ LESSON 05 ══════════════ -->
+      <div class="lesson-panel" id="panel-4">
+        <div class="lesson-page" id="lesson-page-4">
+          <div class="lesson-header">
+            <div class="lesson-meta">Lesson 05</div>
+            <div class="lesson-title">Arrays</div>
+            <div class="lesson-desc">Store and access multiple values of the same type under a single variable name.</div>
+          </div>
+          <div class="video-section">
+            <div class="section-label">🎥 Video Lesson</div>
+            <div class="video-embed-wrap">
+             <iframe 
+    width="560" 
+    height="315" 
+    src="https://www.youtube.com/embed/6am27D60i84" 
+    title="C++ Lesson 5"
+    frameborder="0" 
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+    allowfullscreen>
+</iframe>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title"><div class="card-icon">[]</div> What is an array?</div>
+            <p class="prose">An array stores elements of the same type in contiguous memory, accessed by index starting at <code>0</code>.</p>
+            <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div><span class="code-lang">C++</span></div><div class="code-body"><pre><span class="ty">int</span> <span class="id">numbers</span>[<span class="nm">5</span>] <span class="op">=</span> {<span class="nm">10</span>, <span class="nm">20</span>, <span class="nm">30</span>, <span class="nm">40</span>, <span class="nm">50</span>};
+<span class="id">cout</span> <span class="op">&lt;&lt;</span> <span class="id">numbers</span>[<span class="nm">0</span>];  <span class="cm">// 10</span>
+<span class="id">numbers</span>[<span class="nm">1</span>] <span class="op">=</span> <span class="nm">25</span>;     <span class="cm">// 20 → 25</span></pre></div></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><div class="card-icon">★</div> Key points</div>
+            <ul class="blist">
+              <li><strong>Fixed size</strong> — must specify size at declaration</li>
+              <li><strong>Zero-indexed</strong> — first element at index <code>0</code></li>
+              <li><strong>Homogeneous</strong> — all elements same data type</li>
+              <li><strong>Fast access</strong> — any element reachable in constant time</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title"><div class="card-icon">eg</div> Temperature tracker</div>
+            <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div><span class="code-lang">C++</span></div><div class="code-body"><pre><span class="ty">int</span> <span class="id">temp</span>[<span class="nm">3</span>] <span class="op">=</span> {<span class="nm">72</span>, <span class="nm">85</span>, <span class="nm">79</span>};
+<span class="id">temp</span>[<span class="nm">1</span>] <span class="op">=</span> <span class="nm">88</span>;
+<span class="id">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Monday: "</span>    <span class="op">&lt;&lt;</span> <span class="id">temp</span>[<span class="nm">0</span>] <span class="op">&lt;&lt;</span> <span class="st">"°F"</span> <span class="op">&lt;&lt;</span> <span class="id">endl</span>;
+<span class="id">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Tuesday: "</span>   <span class="op">&lt;&lt;</span> <span class="id">temp</span>[<span class="nm">1</span>] <span class="op">&lt;&lt;</span> <span class="st">"°F"</span> <span class="op">&lt;&lt;</span> <span class="id">endl</span>;
+<span class="id">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Wednesday: "</span> <span class="op">&lt;&lt;</span> <span class="id">temp</span>[<span class="nm">2</span>] <span class="op">&lt;&lt;</span> <span class="st">"°F"</span> <span class="op">&lt;&lt;</span> <span class="id">endl</span>;</pre></div></div>
+            <div class="output-box"><div class="output-label">Output</div><pre>Monday: 72°F
+Tuesday: 88°F
+Wednesday: 79°F</pre></div>
+          </div>
+          <div class="rating-section">
+            <div class="card-title"><div class="card-icon">⭐</div> Rate this Lesson</div>
+            <div class="rating-label">How helpful was this lesson?</div>
+            <div class="stars-row" id="stars-4">
+              <span class="star" onclick="setRating(4,1)" onmouseover="hoverRating(4,1)" onmouseout="resetHover(4)">★</span>
+              <span class="star" onclick="setRating(4,2)" onmouseover="hoverRating(4,2)" onmouseout="resetHover(4)">★</span>
+              <span class="star" onclick="setRating(4,3)" onmouseover="hoverRating(4,3)" onmouseout="resetHover(4)">★</span>
+              <span class="star" onclick="setRating(4,4)" onmouseover="hoverRating(4,4)" onmouseout="resetHover(4)">★</span>
+              <span class="star" onclick="setRating(4,5)" onmouseover="hoverRating(4,5)" onmouseout="resetHover(4)">★</span>
+            </div>
+            <div class="rating-feedback" id="rating-label-4">Click a star to rate</div>
+            <div class="rating-saved" id="rating-saved-4">✓ Rating saved!</div>
+          </div>
+          <div class="proceed-activity-wrap">
+            <div class="proceed-activity-title">🧠 Ready to test your knowledge?</div>
+            <div class="proceed-activity-sub">This is the final lesson! Complete the activity quiz to finish the course.</div>
+            <button class="proceed-activity-btn" onclick="showActivity(4)">Proceed to Activity <span class="arrow">→</span></button>
+          </div>
+          <div class="nav-row">
+            <button class="btn" onclick="goHome()">⌂ Home</button>
+            <button class="btn" onclick="showLesson(3, document.getElementById('nav-3'))">← Back</button>
+          </div>
+        </div>
+
+        <div class="activity-page" id="activity-page-4">
+          <div class="activity-header">
+            <div class="activity-icon">🏆</div>
+            <div class="activity-header-text">
+              <div class="activity-meta">Lesson 05 — Final Activity</div>
+              <div class="activity-title">Quiz: Arrays</div>
+              <div class="activity-sub">Last quiz! Answer all 3 questions to complete the course.</div>
+            </div>
+          </div>
+          <div class="quiz-question">
+            <div class="q-num">Q1 of 3</div>
+            <div class="q-text">What is the index of the first element in a C++ array?</div>
+            <div class="q-options" id="q4-0">
+              <div class="q-option" onclick="selectOption(4,0,0,0)"><span class="q-letter">A</span> 0</div>
+              <div class="q-option" onclick="selectOption(4,0,1,0)"><span class="q-letter">B</span> 1</div>
+              <div class="q-option" onclick="selectOption(4,0,2,0)"><span class="q-letter">C</span> -1</div>
+              <div class="q-option" onclick="selectOption(4,0,3,0)"><span class="q-letter">D</span> Depends on type</div>
+            </div>
+          </div>
+          <div class="quiz-question">
+            <div class="q-num">Q2 of 3</div>
+            <div class="q-text">Given <code>int arr[5]</code>, what is the index of the last element?</div>
+            <div class="q-options" id="q4-1">
+              <div class="q-option" onclick="selectOption(4,1,0,1)"><span class="q-letter">A</span> 5</div>
+              <div class="q-option" onclick="selectOption(4,1,1,1)"><span class="q-letter">B</span> 4</div>
+              <div class="q-option" onclick="selectOption(4,1,2,1)"><span class="q-letter">C</span> 3</div>
+              <div class="q-option" onclick="selectOption(4,1,3,1)"><span class="q-letter">D</span> 6</div>
+            </div>
+          </div>
+          <div class="quiz-question">
+            <div class="q-num">Q3 of 3</div>
+            <div class="q-text">Can a C++ array store both <code>int</code> and <code>string</code> values?</div>
+            <div class="q-options" id="q4-2">
+              <div class="q-option" onclick="selectOption(4,2,0,1)"><span class="q-letter">A</span> Yes, any types</div>
+              <div class="q-option" onclick="selectOption(4,2,1,1)"><span class="q-letter">B</span> No, arrays are homogeneous</div>
+              <div class="q-option" onclick="selectOption(4,2,2,1)"><span class="q-letter">C</span> Only if declared as mixed</div>
+              <div class="q-option" onclick="selectOption(4,2,3,1)"><span class="q-letter">D</span> Yes, using auto keyword</div>
+            </div>
+          </div>
+          <div class="activity-nav-row">
+            <button class="back-to-lesson-btn" onclick="showLessonPage(4)">← Back to Lesson</button>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <div class="quiz-result" id="quiz-result-4"></div>
+              <button class="quiz-retake-btn" id="retake-4" style="display:none" onclick="retakeQuiz(4)">Retake quiz</button>
+              <button class="btn btn-primary" id="quiz-submit-4" onclick="submitQuiz(4)">Submit Quiz</button>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; margin-top:1rem;">
+            <button class="btn btn-primary" id="next-btn-4" style="display:none;" onclick="completeAndNext(4)">Complete Course ✓</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /lesson-view -->
+
+</main>
+
+<!-- ─── CONGRATS POPUP ─── -->
+<div class="popup-overlay" id="popup-overlay">
+  <div class="popup-box">
+    <div class="popup-confetti" id="popup-confetti">🎉</div>
+    <div class="popup-title">Congratulations!</div>
+    <div class="popup-sub">You've completed</div>
+    <div class="popup-lesson-name" id="popup-lesson-name">Lesson 01 — Introduction to C++</div>
+    <div class="popup-question" id="popup-question">Ready for the next lesson?</div>
+    <div class="popup-actions">
+      <button class="popup-btn popup-btn-yes" id="popup-yes" onclick="popupYes()">✔ Yes, continue</button>
+      <button class="popup-btn popup-btn-no" onclick="popupNo()">✕ Back to Home</button>
+    </div>
+    <div class="popup-progress-dots" id="popup-dots"></div>
+  </div>
+</div>
+
+<script>
+const titles = ['Introduction to C++','Arithmetic Operations','If / Else Statements','Types of Loops','Arrays'];
+const lessonMetas = ['Lesson 01','Lesson 02','Lesson 03','Lesson 04','Lesson 05'];
+const ratingLabels = ['Terrible','Poor','Okay','Good','Excellent!'];
+const ratingData = [0,0,0,0,0];
+const completedLessons = [false,false,false,false,false];
+let currentLesson = -1;
+let pendingNextLesson = -1;
+let isDark = true;
+
+const quizAnswers = [
+  [1, 2, 0],
+  [0, 2, 1],
+  [0, 1, 2],
+  [0, 1, 1],
+  [0, 1, 1],
+];
+const quizSelections = [[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]];
+const quizSubmitted = [false,false,false,false,false];
+
+// ─── THEME ───
+function toggleTheme() {
+  isDark = !isDark;
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+  document.getElementById('theme-label').textContent = isDark ? 'Light' : 'Dark';
+}
+
+// ─── NAV ───
+function goHome() {
+  document.getElementById('home-screen').style.display = 'block';
+  document.getElementById('lesson-view').style.display = 'none';
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('topbar-title').textContent = 'Home';
+  currentLesson = -1;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function showLesson(idx, btn) {
+  document.getElementById('home-screen').style.display = 'none';
+  document.getElementById('lesson-view').style.display = 'block';
+  document.querySelectorAll('.lesson-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + idx).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('topbar-title').textContent = titles[idx];
+  currentLesson = idx;
+  // Always show lesson page, hide activity page
+  showLessonPage(idx);
+  updateProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function showLessonPage(idx) {
+  document.getElementById('lesson-page-' + idx).classList.remove('hidden');
+  document.getElementById('lesson-page-' + idx).style.display = 'block';
+  document.getElementById('activity-page-' + idx).classList.remove('visible');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function showActivity(idx) {
+  document.getElementById('lesson-page-' + idx).style.display = 'none';
+  document.getElementById('activity-page-' + idx).classList.add('visible');
+  document.getElementById('topbar-title').textContent = titles[idx] + ' — Activity';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function updateProgress() {
+  const done = completedLessons.filter(Boolean).length;
+  const pct = Math.round((done / 5) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = done + ' / 5';
+}
+
+// ─── QUIZ ───
+function selectOption(lesson, question, optionIdx, correctIdx) {
+  if (quizSubmitted[lesson]) return;
+  quizSelections[lesson][question] = optionIdx;
+  const opts = document.querySelectorAll('#q' + lesson + '-' + question + ' .q-option');
+  opts.forEach(o => o.classList.remove('selected'));
+  opts[optionIdx].classList.add('selected');
+}
+
+function submitQuiz(lesson) {
+  const sels = quizSelections[lesson];
+  if (sels.some(s => s === null)) {
+    const result = document.getElementById('quiz-result-' + lesson);
+    result.textContent = 'Please answer all questions!';
+    result.className = 'quiz-result bad';
+    return;
+  }
+  quizSubmitted[lesson] = true;
+  let score = 0;
+  for (let q = 0; q < 3; q++) {
+    const opts = document.querySelectorAll('#q' + lesson + '-' + q + ' .q-option');
+    opts.forEach(o => o.classList.add('disabled'));
+    const correct = quizAnswers[lesson][q];
+    const selected = sels[q];
+    opts[correct].classList.add('correct');
+    if (selected !== correct) opts[selected].classList.add('wrong');
+    else score++;
+  }
+  const result = document.getElementById('quiz-result-' + lesson);
+  result.textContent = score === 3 ? '🎯 Perfect! ' + score + '/3' : score >= 2 ? '✓ Good job! ' + score + '/3' : '✗ ' + score + '/3 — Review and retry';
+  result.className = 'quiz-result ' + (score >= 2 ? 'good' : 'bad');
+  document.getElementById('quiz-submit-' + lesson).style.display = 'none';
+  document.getElementById('retake-' + lesson).style.display = 'inline';
+  // Show complete button
+  document.getElementById('next-btn-' + lesson).style.display = 'inline-flex';
+}
+
+function retakeQuiz(lesson) {
+  quizSubmitted[lesson] = false;
+  quizSelections[lesson] = [null,null,null];
+  for (let q = 0; q < 3; q++) {
+    const opts = document.querySelectorAll('#q' + lesson + '-' + q + ' .q-option');
+    opts.forEach(o => { o.className = 'q-option'; });
+  }
+  document.getElementById('quiz-result-' + lesson).textContent = '';
+  document.getElementById('quiz-submit-' + lesson).style.display = 'inline';
+  document.getElementById('retake-' + lesson).style.display = 'none';
+  document.getElementById('next-btn-' + lesson).style.display = 'none';
+}
+
+// ─── RATING ───
+function hoverRating(lesson, val) {
+  if (ratingData[lesson] > 0) return;
+  const stars = document.querySelectorAll('#stars-' + lesson + ' .star');
+  stars.forEach((s,i) => { s.style.color = i < val ? 'var(--gold)' : ''; s.style.filter = i < val ? 'grayscale(0)' : ''; });
+  document.getElementById('rating-label-' + lesson).textContent = ratingLabels[val-1];
+}
+
+function resetHover(lesson) {
+  if (ratingData[lesson] > 0) return;
+  const stars = document.querySelectorAll('#stars-' + lesson + ' .star');
+  stars.forEach(s => { s.style.color = ''; s.style.filter = ''; });
+  document.getElementById('rating-label-' + lesson).textContent = 'Click a star to rate';
+}
+
+function setRating(lesson, val) {
+  ratingData[lesson] = val;
+  const stars = document.querySelectorAll('#stars-' + lesson + ' .star');
+  stars.forEach((s,i) => {
+    s.classList.toggle('active', i < val);
+    s.style.color = ''; s.style.filter = '';
+  });
+  document.getElementById('rating-label-' + lesson).textContent = ratingLabels[val-1];
+  const saved = document.getElementById('rating-saved-' + lesson);
+  saved.style.display = 'block';
+  setTimeout(() => { saved.style.display = 'none'; }, 2500);
+}
+
+// ─── COMPLETE & NEXT ───
+function completeAndNext(lesson) {
+  completedLessons[lesson] = true;
+  document.getElementById('check-' + lesson).textContent = '✓';
+  document.getElementById('nav-' + lesson).classList.add('completed');
+  updateProgress();
+  pendingNextLesson = lesson + 1;
+  showPopup(lesson);
+}
+
+function showPopup(lesson) {
+  const isLast = lesson === 4;
+  const confetti = ['🎉','🚀','⭐','🏆','🎓'];
+  document.getElementById('popup-confetti').textContent = confetti[lesson];
+  document.getElementById('popup-lesson-name').textContent = lessonMetas[lesson] + ' — ' + titles[lesson];
+  document.getElementById('popup-question').textContent = isLast ? 'You\'ve completed all lessons! Amazing work!' : 'Ready for the next lesson?';
+  document.getElementById('popup-yes').textContent = isLast ? '🏆 Back to Start' : '✔ Yes, continue';
+  const dots = document.getElementById('popup-dots');
+  dots.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const d = document.createElement('div');
+    d.className = 'pdot' + (completedLessons[i] ? ' done' : (i === lesson+1 && !isLast ? ' current' : ''));
+    dots.appendChild(d);
+  }
+  document.getElementById('popup-overlay').classList.add('visible');
+}
+
+function popupYes() {
+  document.getElementById('popup-overlay').classList.remove('visible');
+  const next = pendingNextLesson;
+  if (next >= 5) { goHome(); }
+  else { showLesson(next, document.getElementById('nav-' + next)); }
+}
+
+function popupNo() {
+  document.getElementById('popup-overlay').classList.remove('visible');
+  goHome();
+}
+
+document.getElementById('popup-overlay').addEventListener('click', function(e) {
+  if (e.target === this) popupNo();
+});
+</script>
+</body>
+</html>
